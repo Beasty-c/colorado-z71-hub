@@ -1,3 +1,4 @@
+import { saveFile } from '../lib/saveFile';
 import { useMemo, useRef, useState } from 'react';
 import { useStudio } from '../store/useStudio';
 import { registry } from '../scene/registry';
@@ -51,10 +52,7 @@ export function PartMapper() {
     const full: Record<string, SlotOrNone> = {};
     for (const p of m?.parts ?? []) if (!p.isLine) full[p.key] = p.slot;
     const blob = new Blob([JSON.stringify({ model: st.modelName, signature: st.modelSignature, overrides: st.partMap, resolved: full }, null, 1)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `partmap_${st.modelSignature.replace(/:/g, '-')}.json`;
-    a.click();
+    void saveFile(blob, `partmap_${st.modelSignature.replace(/:/g, '-')}.json`).catch(() => st.notify('Download declined'));
   };
   const importMap = async (f: File) => {
     try {

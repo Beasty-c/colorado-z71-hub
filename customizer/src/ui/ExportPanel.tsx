@@ -1,3 +1,4 @@
+import { saveFile } from '../lib/saveFile';
 import { useRef, useState } from 'react';
 import { useStudio, normalizeBuild } from '../store/useStudio';
 import { isSlot } from '../scene/slots';
@@ -28,10 +29,7 @@ export function ExportPanel() {
   };
 
   const exportBuild = () => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'colorado-z71-customizer', version: 1, build: st.build }, null, 1)], { type: 'application/json' }));
-    a.download = `${(name || 'colorado_build').replace(/\s+/g, '_')}.json`;
-    a.click();
+    void saveFile(new Blob([JSON.stringify({ app: 'colorado-z71-customizer', version: 1, build: st.build }, null, 1)], { type: 'application/json' }), `${(name || 'colorado_build').replace(/\s+/g, '_')}.json`).catch(() => st.notify('Download declined'));
   };
   const importBuild = async (f: File) => {
     try {

@@ -1,3 +1,4 @@
+import { saveFile } from './saveFile';
 /**
  * Export the selected sculpted panel or the full modified truck as GLB or STL.
  * Geometry is baked with its current deformation, stance and accessories.
@@ -94,14 +95,7 @@ export function buildExportGroup(o: ExportOptions): THREE.Group {
 }
 
 function download(data: BlobPart, filename: string, type: string) {
-  const url = URL.createObjectURL(new Blob([data], { type }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  return saveFile(new Blob([data], { type }), filename).catch((e) => console.warn('save declined', e));
 }
 
 export async function runExport(o: ExportOptions): Promise<{ filename: string; meshes: number; triangles: number }> {

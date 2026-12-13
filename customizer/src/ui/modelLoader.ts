@@ -1,10 +1,11 @@
+import { metaUrl } from '../lib/saveFile';
 import { registry, type ModelData } from '../scene/registry';
 import { fetchGLB, loadDroppedFiles, loadGLB, type SeedFile } from '../scene/loadModel';
 import { buildProceduralTruck } from '../scene/proceduralTruck';
 import { resetEngine } from '../sculpt/engine';
 import { loadPartMap, useStudio } from '../store/useStudio';
 
-export const DEFAULT_MODEL_URL = '/models/colorado_2015_z71.glb';
+export const DEFAULT_MODEL_URL = metaUrl('z71-model') ?? './models/colorado_2015_z71.glb';
 
 function install(m: ModelData) {
   resetEngine();
@@ -28,7 +29,7 @@ function install(m: ModelData) {
 
 async function fetchSeed(url: string): Promise<SeedFile | null> {
   try {
-    const r = await fetch(url.replace(/\.glb$/i, '.seed.json'));
+    const r = await fetch(metaUrl('z71-seed') ?? url.replace(/\.glb$/i, '.seed.json'));
     if (!r.ok || (r.headers.get('content-type') ?? '').includes('text/html')) return null;
     return (await r.json()) as SeedFile;
   } catch {
